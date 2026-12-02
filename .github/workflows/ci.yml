@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: Unit tests (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+
+  smoke:
+    name: Smoke test (boot + API + webhooks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run check
+      - name: Start hub with the echo agent
+        run: |
+          node src/index.js > hub.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/healthz && break; sleep 1; done
+        env:
+          PORT: "3000"
+          DEFAULT_AGENT: echo
+          STORE_PATH: ""
+          MESSENGER_VERIFY_TOKEN: ci-verify
+      - name: UI + API + webhooks
+        run: |
+          set -e
+          curl -fsS -o /dev/null http://127.0.0.1:3000/
+          curl -fsS http://127.0.0.1:3000/api/status | grep -q '"defaultAgent":"echo"'
+          curl -fsS -X POST -H 'content-type: application/json' -d '{"text":"/help","chatId":"ci"}' http://127.0.0.1:3000/api/chat | grep -q '/agent'
+          test "$(curl -s 'http://127.0.0.1:3000/webhook/messenger?hub.mode=subscribe&hub.verify_token=ci-verify&hub.challenge=42')" = "42"
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:3000/webhook/zalo)" = "404"
+          echo "smoke OK"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hub-log
+          path: hub.log

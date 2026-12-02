@@ -1,0 +1,26 @@
+services:
+  hub:
+    build:
+      context: .
+      args:
+        INSTALL_CLAUDE: "true"
+        INSTALL_CODEX: "false"
+        INSTALL_ANTIGRAVITY: "false"
+    image: ai-chatbot-hub
+    container_name: ai-chatbot-hub
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      AGENT_WORKDIR: /workspace
+    volumes:
+      # your project — the folder Claude Code / Codex / Antigravity work in
+      - ./workspace:/workspace
+      # CLI login state, so you don't sign in again after every restart
+      - hub-home:/root
+    # CLIs that need a browser to log in: run `docker compose exec hub claude` once
+
+volumes:
+  hub-home:

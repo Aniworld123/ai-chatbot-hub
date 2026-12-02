@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Chatbot Hub</title>
+  <meta name="description" content="Zalo · Messenger · Telegram → Claude Code · Codex · Antigravity — multi-channel AI chatbot hub with an English/Vietnamese web UI." />
+  <meta name="theme-color" content="#f97316" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23f97316'/%3E%3Cpath d='M18 22h28a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H30l-9 7v-7h-3a4 4 0 0 1-4-4V26a4 4 0 0 1 4-4z' fill='%23fff'/%3E%3Ccircle cx='26' cy='33' r='2.5' fill='%23f97316'/%3E%3Ccircle cx='34' cy='33' r='2.5' fill='%23f97316'/%3E%3Ccircle cx='42' cy='33' r='2.5' fill='%23f97316'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-orbs" aria-hidden="true"><span></span><span></span></div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">
+          <svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="currentColor"/><path d="M18 22h28a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H30l-9 7v-7h-3a4 4 0 0 1-4-4V26a4 4 0 0 1 4-4z" fill="#fff"/><circle cx="26" cy="33" r="2.5" fill="currentColor"/><circle cx="34" cy="33" r="2.5" fill="currentColor"/><circle cx="42" cy="33" r="2.5" fill="currentColor"/></svg>
+        </span>
+        <div class="brand-text">
+          <h1 data-i18n="ui.title">AI Chatbot Hub</h1>
+          <p class="tagline" data-i18n="ui.tagline">Zalo · Messenger · Telegram → Claude Code · Codex · Antigravity</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="pill" id="server-pill"><span class="dot"></span><span id="server-state">…</span></div>
+        <div class="lang-switch" role="group" aria-label="Language / Ngôn ngữ">
+          <button type="button" data-lang="en">EN</button>
+          <button type="button" data-lang="vi" class="active">VI</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="lock" id="lock" hidden>
+      <form id="lock-form" class="card lock-card">
+        <span class="logo big" aria-hidden="true">
+          <svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="currentColor"/><path d="M18 22h28a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H30l-9 7v-7h-3a4 4 0 0 1-4-4V26a4 4 0 0 1 4-4z" fill="#fff"/><circle cx="26" cy="33" r="2.5" fill="currentColor"/><circle cx="34" cy="33" r="2.5" fill="currentColor"/><circle cx="42" cy="33" r="2.5" fill="currentColor"/></svg>
+        </span>
+        <h2 data-i18n="ui.password">UI password</h2>
+        <p class="muted" data-i18n="ui.passwordHint">This hub is protected. Enter the value of UI_PASSWORD.</p>
+        <input id="lock-input" type="password" data-i18n-placeholder="ui.passwordPlaceholder" placeholder="Password" autocomplete="current-password" />
+        <button class="btn primary" type="submit" data-i18n="ui.unlock">Unlock</button>
+        <p class="error" id="lock-error" hidden data-i18n="ui.wrongPassword">Wrong password</p>
+      </form>
+    </div>
+
+    <main class="grid" id="main">
+      <aside class="col-left">
+        <section class="card">
+          <div class="card-head">
+            <h2 data-i18n="ui.channels">Channels</h2>
+            <button class="btn ghost sm" id="refresh" type="button" data-i18n="ui.refresh">Refresh</button>
+          </div>
+          <ul class="row-list" id="channels"></ul>
+        </section>
+        <section class="card">
+          <div class="card-head">
+            <h2 data-i18n="ui.agents">Agents</h2>
+            <span class="muted small" id="default-agent-label"></span>
+          </div>
+          <ul class="row-list" id="agents"></ul>
+        </section>
+        <p class="notice warn" id="public-url-warning" hidden data-i18n="ui.publicUrlMissing"></p>
+      </aside>
+
+      <section class="card chat-card">
+        <div class="chat-head">
+          <div>
+            <h2 data-i18n="ui.playground">Playground</h2>
+            <p class="muted" data-i18n="ui.playgroundHint">Talk to the hub exactly like a chat app would — same router, same agent, same session.</p>
+          </div>
+          <div class="chat-agent" id="chat-agent">—</div>
+        </div>
+        <div class="messages" id="messages"></div>
+        <div class="quick" id="quick" aria-label="Quick commands"></div>
+        <form class="composer" id="composer">
+          <textarea id="input" rows="1" data-i18n-placeholder="ui.placeholder" placeholder="Type a task or /help…" autofocus></textarea>
+          <button class="btn primary send" type="submit" data-i18n-title="ui.send" title="Send">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 21 3l-8.5 18-2.2-7.3z"/></svg>
+            <span data-i18n="ui.send">Send</span>
+          </button>
+        </form>
+      </section>
+
+      <aside class="col-right">
+        <section class="card">
+          <div class="card-head"><h2 data-i18n="ui.conversations">Recent conversations</h2></div>
+          <ul class="row-list" id="conversations"></ul>
+        </section>
+        <section class="card log-card">
+          <div class="card-head"><h2 data-i18n="ui.logs">Live log</h2></div>
+          <pre id="logs" class="logs"></pre>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="foot">
+      <span data-i18n="ui.footer">Open-source · MIT · Node.js 20+</span>
+      <span id="foot-stats"></span>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

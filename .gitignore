@@ -1,0 +1,22 @@
+# dependencies
+node_modules/
+
+# secrets & local config
+.env
+.env.*
+!.env.example
+
+# runtime data
+data/
+workspace/
+*.log
+
+# os / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# tunnels
+ngrok*.yml

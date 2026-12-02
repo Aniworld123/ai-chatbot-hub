@@ -1,0 +1,34 @@
+{
+  "name": "ai-chatbot-hub",
+  "version": "1.0.0",
+  "description": "Multi-channel AI chatbot hub: Zalo, Messenger and Telegram <-> Claude Code, Codex and Antigravity CLI agents. Orange/white web UI, English/Vietnamese.",
+  "type": "module",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "check": "node src/index.js --check",
+    "test": "node --test"
+  },
+  "keywords": [
+    "chatbot",
+    "zalo",
+    "messenger",
+    "telegram",
+    "claude-code",
+    "codex",
+    "antigravity",
+    "ai-agent",
+    "cli-agents",
+    "vietnamese",
+    "bilingual"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2"
+  }
+}
